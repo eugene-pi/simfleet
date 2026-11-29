@@ -47,7 +47,7 @@
       "program": "${workspaceFolder}/cmd/runlocal",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
-      "args": ["work", "${workspaceFolder}/examples/crossing.yaml"]
+      "args": ["work", "${workspaceFolder}/examples/crossing-slow.yaml"]
     },
     {
       "name": "runlocal-ctrl",

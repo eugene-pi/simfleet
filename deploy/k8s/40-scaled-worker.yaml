@@ -1,0 +1,21 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+spec:
+  scaleTargetRef:
+    name: worker               # the Deployment to scale
+  pollingInterval: 10          # how often KEDA asks Kafka
+  cooldownPeriod: 60           # wait before scaling back to zero
+  minReplicaCount: 0
+  maxReplicaCount: 12           # keep below the partition count
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka:29092
+        consumerGroup: simfleet-workers
+        topic: sim.jobs
+        # Target lag per replica, not a trigger threshold:
+        # replicas = ceil(total lag / lagThreshold)
+        lagThreshold: "20"
+        offsetResetPolicy: earliest

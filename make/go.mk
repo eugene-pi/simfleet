@@ -13,7 +13,7 @@ run-local:
 	go run ./cmd/runlocal submit $(SPEC)
 
 submit: ## Submit and follow live, then print the report
-	go run ./cmd/simfleet submit -watch $(SPEC)
+	go run ./cmd/simfleet submit -watch $(SPEC2)
 
 report: ## Display report
 	go run ./cmd/simfleet report $(EXP)

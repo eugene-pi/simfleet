@@ -9,8 +9,12 @@ import (
 
 func init() {
 	runner.Register(runner.Descriptor{
-		Name:    "crossing",
-		Profile: core.Profile{Timeout: 30 * time.Second, Deterministic: true},
+		Name: "crossing",
+		Profile: core.Profile{
+			Timeout:       30 * time.Second,
+			P99:           20 * time.Millisecond,
+			Deterministic: true,
+		},
 		Params: map[string]core.ParamKind{
 			"vehicle_speed_mps":       core.KindNum, // initial vehicle's speed
 			"pedestrian_appears_at_m": core.KindNum, // initital distance between the vehicle and the ped

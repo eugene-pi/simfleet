@@ -118,6 +118,16 @@ func (w *Worker) handle(ctx context.Context, rec core.Record) (bool, error) {
 
 	log := w.log.With("job_id", msg.JobID, "experiment_id", msg.ExperimentID)
 
+	// The runner name travels in the message, so the mismatch is visible before
+	// the job is claimed. Skipping without claiming leaves the attempt counter
+	// untouched, so a correct worker can take the job immediately.
+	if msg.Runner != w.cfg.Runner {
+		metrics.RunnerMismatch.WithLabelValues(w.cfg.Runner, msg.Runner).Inc()
+		log.Error("message for another runner, skipping",
+			"want", w.cfg.Runner, "got", msg.Runner)
+		return false, nil
+	}
+
 	claimed, err := w.exec.Execute(ctx, msg.JobID)
 	if err != nil {
 		log.Error("job failed", "error", err)

@@ -8,6 +8,7 @@ export
 endif
 
 SPEC ?= examples/crossing-small.yaml
+SPEC2 ?= examples/crossing-slow.yaml
 DOCKER_NETWORK ?= simfleet_default
 VERSION ?= dev
 IMAGES  := controller worker migrate simfleet

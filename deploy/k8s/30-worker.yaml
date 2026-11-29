@@ -13,8 +13,6 @@ spec:
       component: worker
   # RollingUpdate here, unlike the controller: workers should keep processing
   # while a new version comes up.
-  # Здесь RollingUpdate, в отличие от контроллера: исполнители должны
-  # продолжать работу, пока поднимается новая версия.
   strategy:
     type: RollingUpdate
   template:
@@ -25,8 +23,6 @@ spec:
     spec:
       # Long enough for the slowest job plus margin. On KEDA scale-down this
       # path runs constantly, not just on deploys.
-      # Хватает на самое долгое задание плюс запас. При свёртывании KEDA этот
-      # путь отрабатывает постоянно, а не только при развёртывании.
       terminationGracePeriodSeconds: 45
       containers:
         - name: worker
@@ -34,7 +30,7 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             - name: SIMFLEET_RUNNER
-              value: crossing
+              value: slowcrossing
             - name: GOMEMLIMIT
               value: "112MiB"
             # The pod name is unique by construction, which is exactly what

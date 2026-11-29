@@ -97,6 +97,14 @@ var (
 		Help: "Records skipped because they could not be parsed.",
 	})
 
+	// RunnerMismatch counts messages addressed to a different runner. The
+	// normal value is zero: any increase means a routing or deployment
+	// configuration error, not a workload failure.
+	RunnerMismatch = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "simfleet_runner_mismatch_total",
+		Help: "Messages for a runner this worker does not serve.",
+	}, []string{"want", "got"})
+
 	PartitionsOwned = promauto.NewGauge(prometheus.GaugeOpts{
 		Name: "simfleet_partitions_owned",
 		Help: "Partitions currently assigned to this consumer.",

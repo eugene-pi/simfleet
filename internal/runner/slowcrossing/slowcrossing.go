@@ -9,10 +9,16 @@ import (
 	"github.com/eugene-pi/simfleet/internal/runner/crossing"
 )
 
+const slow = time.Second * 5
+
 func init() {
 	runner.Register(runner.Descriptor{
-		Name:    "slowcrossing",
-		Profile: core.Profile{Timeout: 30 * time.Second, Deterministic: true},
+		Name: "slowcrossing",
+		Profile: core.Profile{
+			Timeout:       30 * time.Second,
+			P99:           slow + 20*time.Millisecond,
+			Deterministic: true,
+		},
 		Params: map[string]core.ParamKind{
 			"vehicle_speed_mps":       core.KindNum, // initial vehicle's speed
 			"pedestrian_appears_at_m": core.KindNum, // initital distance between the vehicle and the ped
@@ -23,7 +29,7 @@ func init() {
 	}, func(cfg runner.Environment) (runner.Runner, error) {
 		return &SlowCrossing{
 			inner: crossing.Crossing{},
-			delay: time.Second * 5,
+			delay: slow,
 		}, nil
 	})
 }
