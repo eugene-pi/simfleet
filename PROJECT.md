@@ -582,8 +582,12 @@ Not needed: tracing, alerting, custom storage.
 
 Done: all of these metrics, declared in `internal/metrics`, served on
 `METRICS_ADDR` (controller `:9100`, worker `:9101`), and two dashboards in
-`docker/storage/grafana/dashboards/` (`simfleet / Controller`,
-`simfleet / Workers`), provisioned by docker-compose into the `simfleet` folder.
+`deploy/chart/dashboards/` (`simfleet / Controller`,
+`simfleet / Workers`), provisioned by docker-compose into the `simfleet` folder
+and, in the cluster, shipped by the Helm chart as ConfigMaps labelled
+`grafana_dashboard: "1"` for the kube-prometheus-stack Grafana sidecar. The
+ServiceMonitor relabels `job` to the pod's `component` label (`controller` /
+`worker`) and `instance` to the pod name, so the same queries work in both.
 They pick the data source through a variable and the scrape job through a
 textbox, so they import into any Grafana unchanged. Grafana does not save UI
 edits back to the files: export the dashboard and replace the JSON.

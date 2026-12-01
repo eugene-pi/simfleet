@@ -13,3 +13,19 @@ spec:
   endpoints:
     - port: metrics
       interval: 15s
+      relabelings:
+        # The service also selects the migrate job's pod, which serves no
+        # metrics; scrape only the long-running components.
+        - sourceLabels: [__meta_kubernetes_pod_label_component]
+          regex: controller|worker
+          action: keep
+        # Controller and worker sit behind one service, so the default job
+        # label (the service name) would be the same for both. Name the job
+        # after the component instead: job="controller" / job="worker", the
+        # same as in docker-compose, which the dashboards filter on.
+        - sourceLabels: [__meta_kubernetes_pod_label_component]
+          targetLabel: job
+        # Pod name instead of pod IP: readable in legends, and it equals the
+        # worker's WORKER_ID.
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          targetLabel: instance

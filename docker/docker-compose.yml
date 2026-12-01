@@ -113,7 +113,7 @@ services:
     volumes:
       - ./storage/grafana-datasource.yml:/etc/grafana/provisioning/datasources/ds.yml:ro
       - ./storage/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/simfleet.yml:ro
-      - ./storage/grafana/dashboards:/var/lib/grafana/dashboards/simfleet:ro
+      - ../deploy/chart/dashboards:/var/lib/grafana/dashboards/simfleet:ro
     depends_on: [prometheus]
      
   loki:

@@ -1,0 +1,22 @@
+{{- /*
+One ConfigMap per dashboard in dashboards/. The Grafana sidecar from
+kube-prometheus-stack watches every namespace for ConfigMaps carrying the
+grafana_dashboard label and loads them; deleting the ConfigMap removes the
+dashboard. The same JSON files are mounted by docker-compose, so there is one
+copy of each dashboard.
+*/ -}}
+{{- if .Values.grafana.dashboards.enabled }}
+{{- range $path, $_ := .Files.Glob "dashboards/*.json" }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $.Release.Name }}-dashboard-{{ base $path | trimSuffix ".json" | trimPrefix "simfleet-" }}
+  labels:
+    {{- include "simfleet.labels" $ | nindent 4 }}
+    {{ $.Values.grafana.dashboards.label }}: {{ $.Values.grafana.dashboards.labelValue | quote }}
+data:
+  {{ base $path }}: |-
+    {{- $.Files.Get $path | nindent 4 }}
+{{- end }}
+{{- end }}
