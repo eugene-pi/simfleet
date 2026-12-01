@@ -1,0 +1,16 @@
+# A headless service: no cluster IP, no load balancing. It exists only to give
+# the pods a DNS name that resolves to all of their addresses, so Prometheus
+# can discover them. Nothing sends traffic to the workers.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-metrics
+  labels:
+    {{- include "simfleet.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "simfleet.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: 9100

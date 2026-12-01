@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-controller
+  labels:
+    {{- include "simfleet.labels" . | nindent 4 }}
+    component: controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "simfleet.selectorLabels" . | nindent 6 }}
+      component: controller
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        {{- include "simfleet.selectorLabels" . | nindent 8 }}
+        component: controller
+      annotations:
+        # Changes whenever the ConfigMap changes, which changes the pod spec
+        # and triggers a rollout. Without it, editing config silently leaves
+        # running pods on the old values.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: controller
+          image: "{{ .Values.image.repository }}/controller:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: GOMEMLIMIT
+              value: {{ .Values.controller.goMemLimit | quote }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+            - secretRef:
+                name: {{ .Values.database.secretName }}
+          ports:
+            - name: metrics
+              containerPort: 9100
+          resources:
+            {{- toYaml .Values.controller.resources | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: metrics }
+            periodSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

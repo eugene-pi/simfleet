@@ -1,4 +1,4 @@
-.PHONY: cluster-up cluster-reset k8s-load k8s-migrate k8s-secrets k8s-deploy
+.PHONY: cluster-up cluster-reset k8s-load k8s-migrate k8s-secrets k8s-deploy grafana prometheus
 
 cluster-up: ## Create the k3d cluster
 	@docker network inspect $(DOCKER_NETWORK) >/dev/null 2>&1 || \
@@ -34,3 +34,9 @@ k8s-deploy: ## Apply all manifests, waiting for the migration
 	kubectl apply -f deploy/k8s/20-controller.yaml
 	kubectl apply -f deploy/k8s/30-worker.yaml
 	kubectl apply -f deploy/k8s/40-scaled-worker.yaml
+
+grafana: ## Open Grafana (port-forward, Ctrl+C to stop)
+	kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+
+prometheus: ## Open Prometheus
+	kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090

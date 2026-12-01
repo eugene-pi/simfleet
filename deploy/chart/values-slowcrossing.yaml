@@ -1,0 +1,6 @@
+worker:
+  runner: slowcrossing
+  gracePeriod: 60
+  keda:
+    lagThreshold: 2
+    maxReplicas: 12

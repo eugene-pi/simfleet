@@ -92,6 +92,7 @@ services:
   prometheus:
     image: prom/prometheus:latest
     ports: ["9200:9090"]
+    profiles: ["obs"]
     # Scrape targets run on the host. Docker Desktop resolves this name on its
     # own; plain Docker Engine on Linux needs the mapping.
     extra_hosts: ["host.docker.internal:host-gateway"]
@@ -104,6 +105,7 @@ services:
   grafana:
     image: grafana/grafana:latest
     ports: ["3000:3000"]
+    profiles: ["obs"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
@@ -117,9 +119,11 @@ services:
   loki:
     image: grafana/loki:latest
     ports: ["3100:3100"]
+    profiles: ["obs"]
 
   alloy:
     image: grafana/alloy:latest
+    profiles: ["obs"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./deploy/compose/alloy.river:/etc/alloy/config.river:ro

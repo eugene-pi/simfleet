@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "simfleet.labels" . | nindent 4 }}
+    # The operator only picks up monitors carrying its release label.
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      {{- include "simfleet.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      interval: 15s
